@@ -1,0 +1,12 @@
+{
+  "name": "runner-monitor",
+  "version": "0.1.0",
+  "description": "Monitor and manage self-hosted GitHub Actions runners on spare hardware",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js"
+  }
+}

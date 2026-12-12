@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Runner Monitor</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%2322a06b'/></svg>" id="favicon">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot" id="brand-dot"></span>
+      <div>
+        <div class="brand-name">Runner Monitor</div>
+        <div class="brand-sub" id="host-line">connecting…</div>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="overview" class="active">Overview</button>
+      <button role="tab" data-tab="jobs">Jobs</button>
+      <button role="tab" data-tab="logs">Logs</button>
+      <button role="tab" data-tab="setup">Add runner</button>
+      <button role="tab" data-tab="settings">Settings</button>
+    </nav>
+    <div class="updated" id="updated"></div>
+  </header>
+
+  <main>
+    <section data-panel="overview" class="panel active">
+      <div id="attention"></div>
+      <div class="grid cards" id="status-cards"></div>
+      <div id="current-job"></div>
+      <div class="grid two">
+        <div class="card">
+          <div class="card-head"><h2>Recent jobs</h2><button class="link" data-goto="jobs">All jobs →</button></div>
+          <div id="stats"></div>
+          <div id="recent-jobs"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Activity</h2></div>
+          <ul class="feed" id="feed"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section data-panel="jobs" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Job history</h2>
+          <div class="seg" id="job-filter">
+            <button data-f="all" class="active">All</button>
+            <button data-f="failed">Failed</button>
+            <button data-f="succeeded">Succeeded</button>
+          </div>
+        </div>
+        <p class="muted small">Read from the runner's local diagnostic logs (<code>_diag/Worker_*.log</code>). Step output itself lives on GitHub — use “Open run” for the full log.</p>
+        <div id="job-table"></div>
+      </div>
+    </section>
+
+    <section data-panel="logs" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Logs</h2>
+          <div class="row gap">
+            <select id="log-runner" aria-label="Runner"></select>
+            <select id="log-source" aria-label="Log source">
+              <option value="output">Runner console output</option>
+              <option value="listener">Listener diagnostics</option>
+              <option value="worker">Latest job (worker) diagnostics</option>
+              <option value="events">Monitor activity</option>
+            </select>
+            <label class="check"><input type="checkbox" id="log-follow" checked> Follow</label>
+            <button class="btn" id="log-refresh">Refresh</button>
+          </div>
+        </div>
+        <pre class="log" id="log-view">Loading…</pre>
+      </div>
+    </section>
+
+    <section data-panel="setup" class="panel">
+      <div class="grid two">
+        <div class="card">
+          <h2>Register a new runner on this machine</h2>
+          <p class="muted">Turn this computer into a self-hosted runner for another repository or organization. You can run several runners side by side; each one handles one job at a time.</p>
+          <ol class="steps-help">
+            <li>On GitHub open the repo (or org) → <b>Settings</b> → <b>Actions</b> → <b>Runners</b> → <b>New self-hosted runner</b>.</li>
+            <li>Copy the token shown in the <code>./config.sh --token …</code> line. It expires after an hour.</li>
+            <li>Fill in the form; the monitor downloads the runner, registers it and starts it.</li>
+            <li>In your workflow use <code>runs-on: self-hosted</code> (or one of the labels you add).</li>
+          </ol>
+          <form id="setup-form" class="form">
+            <label>Repository or organization URL
+              <input name="url" placeholder="https://github.com/owner/repo" required autocomplete="off">
+            </label>
+            <label>Registration token
+              <input name="token" placeholder="AABCDEF…" required autocomplete="off" spellcheck="false">
+            </label>
+            <div class="row gap">
+              <label class="grow">Runner name <input name="name" required></label>
+              <label class="grow">Extra labels <input name="labels" placeholder="docker,fast"></label>
+            </div>
+            <label>Install into
+              <input name="parentDir" required>
+              <span class="hint" id="setup-dir-hint"></span>
+            </label>
+            <label class="check"><input type="checkbox" name="asService" checked> Run as a background service (starts at login, survives closing the terminal)</label>
+            <div class="row gap"><button class="btn primary" type="submit">Set up runner</button><span class="muted small" id="setup-platform"></span></div>
+          </form>
+          <pre class="log small-log hidden" id="setup-log"></pre>
+        </div>
+        <div class="card">
+          <h2>Readiness checklist</h2>
+          <p class="muted">What a spare machine needs to be a dependable runner.</p>
+          <ul class="checklist" id="checklist"></ul>
+          <h3>Already have a runner folder?</h3>
+          <form id="existing-form" class="row gap">
+            <input name="dir" class="grow" placeholder="~/actions-runner" required>
+            <button class="btn" type="submit">Monitor it</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section data-panel="settings" class="panel">
+      <div class="grid two">
+        <div class="card">
+          <h2>Watchdog</h2>
+          <p class="muted">Checks every 10 seconds while the monitor is running.</p>
+          <div class="toggles" id="watchdog-settings"></div>
+          <label class="inline-num">Warn when free disk drops below <input type="number" min="1" id="disk-warn"> GB</label>
+          <h2 class="mt">Desktop notifications</h2>
+          <div class="toggles" id="notify-settings"></div>
+        </div>
+        <div class="card">
+          <h2>Runners</h2>
+          <div id="runner-maint"></div>
+          <h3>Folders scanned for runners</h3>
+          <textarea id="scan-dirs" rows="3" spellcheck="false"></textarea>
+          <div class="row gap"><button class="btn" id="save-scan">Save &amp; rescan</button></div>
+          <h2 class="mt">Remote access (Tailscale)</h2>
+          <div id="remote-info"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-wrap" id="toasts" aria-live="polite"></div>
+  <dialog id="dialog">
+    <form method="dialog">
+      <h3 id="dialog-title"></h3>
+      <div id="dialog-body"></div>
+      <div class="row gap end">
+        <button value="cancel" class="btn">Cancel</button>
+        <button value="ok" class="btn primary" id="dialog-ok">OK</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="app.js" type="module"></script>
+</body>
+</html>
