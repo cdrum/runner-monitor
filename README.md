@@ -44,7 +44,7 @@ jobs:
       - run: echo "Hello from my own machine"
 ```
 
-Once the workflow is triggered, the job appears under **Now running** with live step progress.
+Once the workflow is triggered, the job appears on the **Overview** page with live step progress.
 
 ### 4. Keep it running (optional, macOS)
 
@@ -75,7 +75,8 @@ The code has Linux support, but it hasn't been tested there, so expect rough edg
 ## What it does
 
 **Monitor**
-- Runner state per install: idle, running a job, offline or reconnecting; uptime, version, work-folder size, and how it runs (background service, terminal session, or started by the monitor).
+- Runner state per install: ready, running a job, offline or reconnecting; uptime, version, work-folder size, and how it runs (background service, terminal session, or started by the monitor).
+- A timeline of each runner's last hour, showing every job and its result.
 - The current job with live step progress.
 - Job history parsed from the runner's own `_diag/Worker_*.log` files: workflow, run number, branch, event, actor, duration, a per-step timeline, and **the error message of the failed step**, with a link to the run on GitHub.
 - Docker engine status, running containers and disk usage.
@@ -163,5 +164,7 @@ The dashboard can start and stop processes, so it:
 ## License
 
 [MIT](LICENSE)
+
+The bundled fonts, Archivo and Spline Sans Mono, are under the SIL Open Font License. Their license texts are in `public/fonts`.
 
 This is an independent project. It is not affiliated with, sponsored by or endorsed by GitHub. GitHub and GitHub Actions are trademarks of GitHub, Inc.
