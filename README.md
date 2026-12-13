@@ -2,6 +2,13 @@
 
 A small local dashboard for people who run GitHub Actions **self-hosted runners on spare hardware** (a Mac mini under the desk, an old laptop, a home server). It shows what your runners are doing, keeps Docker and the runners alive, and walks you through adding new runners, without needing a GitHub token.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.webp">
+  <img src="docs/screenshots/overview-light.webp" alt="The Overview page: a table of three runners with a timeline of each one's last hour of jobs, the steps of the job running now, and the machine's CPU, memory and disk use">
+</picture>
+
+*The screenshots use sample data.*
+
 ## Getting started
 
 You need:
@@ -83,6 +90,11 @@ The code has Linux support, but it hasn't been tested there, so expect rough edg
 - Host CPU, memory, disk, uptime and sleep settings.
 - An activity feed, plus desktop notifications for failed jobs, Docker going down and runners going offline.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/jobs-dark.webp">
+  <img src="docs/screenshots/jobs-light.webp" alt="The Jobs page with a failed job selected, showing the error from its unit tests and how long each step took">
+</picture>
+
 **Manage**
 - Start, stop and restart runners. If a job is running, it asks before stopping.
 - Install or remove a runner as a background service (launchd on macOS, using the runner's own `svc.sh`).
@@ -102,6 +114,11 @@ The code has Linux support, but it hasn't been tested there, so expect rough edg
 ## Tailscale
 
 By default, you can only open the dashboard on the machine it runs on. [Tailscale](https://tailscale.com) lets you check it from your phone or laptop, wherever you are, without opening ports on your router or exposing it to the internet.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/phone-dark.webp">
+  <img src="docs/screenshots/phone-light.webp" alt="The Overview page on a phone, with each runner's state, timeline, and Restart and Stop buttons" width="300">
+</picture>
 
 ### How it works
 

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- The README shows what the dashboard looks like on a computer and a phone, in light or dark to match the reader's GitHub theme. The images are in `docs/screenshots` and use sample data.
+
 ### Changed
 - Redesigned all five screens, in light and dark, with layouts for phones and tablets.
   - **Overview** leads with a table of every runner. Each row has a timeline of that runner's last hour of jobs, and the headline says what is offline and why.
