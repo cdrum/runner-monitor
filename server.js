@@ -70,10 +70,10 @@ function safeEqual(a, b) {
 }
 
 const LOGIN_PAGE = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Runner Monitor</title>
-<style>body{font:15px -apple-system,system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#f6f7f9;color:#17191c}
-@media(prefers-color-scheme:dark){body{background:#0f1114;color:#e8eaed}input{background:#171a1f;color:#e8eaed;border-color:#2a2f37}}
-form{display:flex;flex-direction:column;gap:10px;width:min(340px,90vw)}input,button{font:inherit;padding:9px 12px;border-radius:8px;border:1px solid #d0d4da}
-button{background:#2563eb;color:#fff;border:0;cursor:pointer}p{color:#646b75;margin:0}</style>
+<style>body{font:15px -apple-system,system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#e4e9e8;color:#13272d}
+@media(prefers-color-scheme:dark){body{background:#0e1b1f;color:#e6eeee}form input{background:#16282d;color:#e6eeee;border-color:#5b757c}form p{color:#a3b5b8}}
+form{display:flex;flex-direction:column;gap:10px;width:min(340px,90vw)}input,button{font:inherit;padding:9px 12px;border-radius:5px;border:1px solid #8a9a9d}
+button{background:#2456cf;color:#fff;border:0;cursor:pointer}p{color:#4c5f65;margin:0}</style>
 <form method="get"><b>Runner Monitor</b><p>Enter the access token (AUTH_TOKEN in the monitor's .env).</p><input name="token" type="password" autofocus required><button>Open dashboard</button></form>`;
 
 // ---- Tailscale listener -------------------------------------------------------
@@ -121,8 +121,8 @@ function remoteInfo() {
 }
 
 // ---- helpers ---------------------------------------------------------------
-function send(res, status, body, type = 'application/json') {
-  res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+function send(res, status, body, type = 'application/json', cache = 'no-store') {
+  res.writeHead(status, { 'Content-Type': type, 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff' });
   res.end(type === 'application/json' ? JSON.stringify(body) : body);
 }
 
@@ -205,7 +205,7 @@ const runnerActions = {
 };
 
 // ---- routing ---------------------------------------------------------------
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 
 async function handle(req, res) {
   // Reject DNS-rebinding and cross-site requests.
@@ -242,7 +242,10 @@ async function handle(req, res) {
   if (req.method === 'GET' && !p.startsWith('/api/')) {
     const file = path.join(ROOT, 'public', p === '/' ? 'index.html' : path.normalize(p).replace(/^(\.\.[/\\])+/, ''));
     if (!file.startsWith(path.join(ROOT, 'public'))) return send(res, 404, 'Not found', 'text/plain');
-    return fs.readFile(file, (err, data) => (err ? send(res, 404, 'Not found', 'text/plain') : send(res, 200, data, MIME[path.extname(file)] || 'application/octet-stream')));
+    const ext = path.extname(file);
+    // Fonts never change in place, and refetching them makes the text flash on every load.
+    const cache = ext === '.woff2' ? 'private, max-age=31536000' : 'no-store';
+    return fs.readFile(file, (err, data) => (err ? send(res, 404, 'Not found', 'text/plain') : send(res, 200, data, MIME[ext] || 'application/octet-stream', cache)));
   }
 
   try {
